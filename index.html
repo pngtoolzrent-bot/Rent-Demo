@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PNGToolzRent — Book a Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--nv:#0D1B2A;--nv2:#112236;--nv3:#1A3050;--or:#F5A623;--or2:#E8941A;--cy:#00C6D4;--gn:#10B981;--rd:#EF4444;--gl:#CBD5E1;--gm:#64748B;--fh:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--nv);color:#fff;font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 10% 20%,rgba(0,198,212,.06) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 80%,rgba(245,166,35,.07) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:58px;background:rgba(13,27,42,.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(245,166,35,.15)}
+.logo-text{font-family:var(--fh);font-size:1.35rem;font-weight:800}
+.logo-text span{color:var(--or)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-user{font-size:.82rem;color:var(--gl);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-signout{font-size:.8rem;padding:5px 12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:6px;color:var(--rd);cursor:pointer;transition:all .2s;font-family:var(--fb)}
+.nav-signout:hover{background:rgba(239,68,68,.2)}
+.nav-back{font-size:.88rem;color:var(--gl);text-decoration:none;transition:color .2s}
+.nav-back:hover{color:var(--or)}
+
+/* LAYOUT */
+.page-wrap{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:32px 18px 80px}
+
+/* AUTH SCREEN */
+#auth-screen{display:block}
+#app-screen{display:none}
+.auth-wrap{max-width:420px;margin:0 auto;padding:40px 18px}
+.auth-header{text-align:center;margin-bottom:32px}
+.auth-logo{font-family:var(--fh);font-size:2rem;font-weight:900;margin-bottom:8px}
+.auth-logo span{color:var(--or)}
+.auth-sub{font-size:.9rem;color:var(--gl);line-height:1.6}
+.auth-card{background:var(--nv2);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px}
+.auth-tabs{display:flex;gap:4px;background:rgba(255,255,255,.04);border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:9px;border:none;border-radius:7px;background:transparent;color:var(--gm);font-family:var(--fh);font-size:.92rem;font-weight:700;cursor:pointer;transition:all .2s}
+.auth-tab.active{background:var(--or);color:var(--nv)}
+.auth-form{display:none}
+.auth-form.active{display:block}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;font-family:var(--fb);font-size:.92rem;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:16px}
+.google-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.google-btn img{width:20px;height:20px}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--gm);font-size:.8rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:.83rem;font-weight:600;color:var(--gl);margin-bottom:7px}
+.fi{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:11px 15px;color:#fff;font-family:var(--fb);font-size:.92rem;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--or)}
+.fi::placeholder{color:var(--gm)}
+.auth-error{padding:10px 14px;border-radius:8px;font-size:.84rem;margin:10px 0;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--rd);display:none}
+.auth-note{font-size:.78rem;color:var(--gm);text-align:center;margin-top:14px;line-height:1.5}
+
+/* TAB BAR (app) */
+.app-tabs{display:flex;gap:4px;background:rgba(255,255,255,.04);border-radius:12px;padding:4px;margin-bottom:28px}
+.app-tab{flex:1;padding:10px;border:none;border-radius:8px;background:transparent;color:var(--gm);font-family:var(--fh);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s}
+.app-tab.active{background:var(--or);color:var(--nv)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* PAGE HEADER */
+.ph{text-align:center;margin-bottom:28px}
+.ptag{display:inline-block;font-family:var(--fh);font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--or);border:1px solid rgba(245,166,35,.3);padding:4px 14px;border-radius:20px;margin-bottom:12px}
+.ptitle{font-family:var(--fh);font-size:clamp(1.8rem,5vw,2.6rem);font-weight:900;line-height:1.1;margin-bottom:8px}
+.ptitle span{color:var(--or)}
+.psub{font-size:.88rem;color:var(--gl);line-height:1.6}
+
+/* PROGRESS */
+.progress{display:flex;align-items:center;justify-content:center;margin-bottom:28px}
+.ps{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pd{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:.82rem;font-weight:700;color:var(--gm);transition:all .3s;position:relative;z-index:1}
+.ps.active .pd{background:var(--or);border-color:var(--or);color:var(--nv);box-shadow:0 0 14px rgba(245,166,35,.4)}
+.ps.done .pd{background:var(--gn);border-color:var(--gn);color:#fff}
+.plbl{font-size:.66rem;font-family:var(--fh);font-weight:600;letter-spacing:.5px;color:var(--gm);text-transform:uppercase}
+.ps.active .plbl{color:var(--or)}
+.ps.done .plbl{color:var(--gn)}
+.pline{flex:1;height:2px;background:rgba(255,255,255,.08);margin:0 6px 22px;min-width:24px;transition:background .3s}
+.pline.done{background:var(--gn)}
+
+/* STEP PANELS */
+.step-panel{display:none;animation:fu .3s ease forwards}
+.step-panel.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--nv2);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:22px;margin-bottom:12px}
+.ct{font-family:var(--fh);font-size:1.1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.ct::before{content:'';display:block;width:4px;height:17px;background:var(--or);border-radius:2px;flex-shrink:0}
+
+/* TOOL OPTIONS */
+.tool-option{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:15px 16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:13px;margin-bottom:9px}
+.tool-option:last-child{margin-bottom:0}
+.tool-option:hover{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.04)}
+.tool-option.selected{border-color:var(--or);background:rgba(245,166,35,.08)}
+.tool-option.disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.ticon{width:42px;height:42px;border-radius:9px;background:rgba(245,166,35,.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.tinfo{flex:1}
+.tname{font-family:var(--fh);font-size:1rem;font-weight:700}
+.tdesc{font-size:.78rem;color:var(--gl);margin-top:2px}
+.pill{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.pg{background:rgba(16,185,129,.12);color:var(--gn);border:1px solid rgba(16,185,129,.25)}
+.pm{background:rgba(100,116,139,.15);color:var(--gm);border:1px solid rgba(100,116,139,.2)}
+.pr{background:rgba(239,68,68,.12);color:var(--rd);border:1px solid rgba(239,68,68,.25)}
+.tchk{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:.72rem}
+.tool-option.selected .tchk{background:var(--or);border-color:var(--or);color:var(--nv)}
+
+/* RATES */
+.rate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:460px){.rate-grid{grid-template-columns:1fr}}
+.rc{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.rc:hover{border-color:rgba(245,166,35,.4);transform:translateY(-2px)}
+.rc.selected{border-color:var(--or);background:rgba(245,166,35,.08)}
+.rc.popular::before{content:'POPULAR';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--or);color:var(--nv);font-family:var(--fh);font-size:.6rem;font-weight:800;letter-spacing:1px;padding:2px 9px;border-radius:20px}
+.rdur{font-family:var(--fh);font-size:1.5rem;font-weight:800}
+.runit{font-size:.76rem;color:var(--gm);margin-bottom:8px}
+.rprice{font-family:var(--fh);font-size:1.8rem;font-weight:900;color:var(--or);line-height:1}
+.rk{font-size:.95rem;font-weight:600}
+.rper{font-size:.7rem;color:var(--gm);margin-top:3px}
+
+/* PAY */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.po{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.po:hover{border-color:rgba(245,166,35,.4)}
+.po.selected{border-color:var(--or);background:rgba(245,166,35,.08)}
+.pname{font-family:var(--fh);font-size:.95rem;font-weight:700}
+.pdet2{font-size:.74rem;color:var(--gl)}
+
+/* DETAILS BOX */
+.dbox{background:rgba(0,0,0,.28);border:1px solid rgba(245,166,35,.2);border-radius:10px;padding:16px;font-family:'Courier New',monospace;font-size:.86rem;margin:12px 0}
+.dr{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.dr:last-child{border-bottom:none}
+.dl{color:var(--gm);font-size:.78rem}
+.dv{font-weight:600}
+.dvo{color:var(--or)}
+
+/* UPLOAD */
+.uzone{border:2px dashed rgba(255,255,255,.12);border-radius:12px;padding:26px 18px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(255,255,255,.02);position:relative}
+.uzone:hover{border-color:var(--or)}
+.uzone.hf{border-color:var(--gn);background:rgba(16,185,129,.04)}
+.uzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uprev{display:none;align-items:center;gap:12px;text-align:left}
+.uprev.show{display:flex}
+.pthumb{width:48px;height:48px;border-radius:7px;object-fit:cover;border:1px solid rgba(16,185,129,.3)}
+.pn2{font-size:.83rem;font-weight:500}
+.psz{font-size:.73rem;color:var(--gm)}
+
+/* BUTTONS */
+.btn-p{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 22px;background:var(--or);color:var(--nv);font-family:var(--fh);font-size:1.05rem;font-weight:800;border:none;border-radius:10px;cursor:pointer;text-decoration:none;transition:all .2s;margin-top:8px}
+.btn-p:hover{background:var(--or2);transform:translateY(-1px);box-shadow:0 6px 18px rgba(245,166,35,.28)}
+.btn-p:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-s{display:flex;align-items:center;justify-content:center;width:100%;padding:11px 22px;background:transparent;color:var(--gl);font-family:var(--fb);font-size:.87rem;font-weight:500;border:1px solid rgba(255,255,255,.1);border-radius:10px;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-s:hover{border-color:rgba(255,255,255,.28);color:#fff}
+
+/* ALERTS */
+.al{padding:10px 14px;border-radius:9px;font-size:.83rem;margin:10px 0;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.ai{background:rgba(0,198,212,.07);border:1px solid rgba(0,198,212,.2);color:#7EE8EF}
+.aw{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);color:var(--or)}
+.ae{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:var(--rd)}
+.ag{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);color:var(--gn)}
+
+/* SUCCESS */
+.swrap{text-align:center;padding:28px 14px}
+.sicon{width:72px;height:72px;border-radius:50%;background:rgba(16,185,129,.1);border:2px solid rgba(16,185,129,.25);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 20px;animation:pi .4s cubic-bezier(.17,.89,.32,1.49)}
+@keyframes pi{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.stitle{font-family:var(--fh);font-size:1.8rem;font-weight:900;margin-bottom:8px}
+.ssub{color:var(--gl);font-size:.88rem;line-height:1.7;max-width:360px;margin:0 auto 22px}
+
+/* SUMMARY ROWS */
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.86rem}
+.sr:last-child{border-bottom:none}
+.sl{color:var(--gl)}
+.sv{font-weight:600}
+.svo{color:var(--or)}
+.svg{color:var(--gn)}
+
+/* ORDER ID BOX */
+.obox{background:rgba(0,0,0,.3);border:1px solid rgba(245,166,35,.22);border-radius:10px;padding:11px 15px;display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+.olbl{font-size:.76rem;color:var(--gm)}
+.oval{font-family:'Courier New',monospace;font-size:1.05rem;font-weight:700;color:var(--or);letter-spacing:1px}
+.cbtn{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.22);border-radius:6px;color:var(--or);padding:4px 11px;font-size:.74rem;cursor:pointer;transition:all .2s}
+.cbtn:hover{background:rgba(245,166,35,.22)}
+
+/* TIMER */
+.tbar{background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.18);border-radius:10px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.tlbl{font-size:.8rem;color:var(--gl)}
+.tcnt{font-family:var(--fh);font-size:1.3rem;font-weight:800;color:var(--or)}
+.tcnt.urgent{color:var(--rd);animation:bl 1s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* STATUS BADGE */
+.sbadge{display:inline-flex;align-items:center;gap:7px;padding:6px 15px;border-radius:20px;font-size:.84rem;font-weight:600;margin-bottom:14px}
+.stp{background:rgba(245,166,35,.1);color:var(--or);border:1px solid rgba(245,166,35,.22)}
+.sta{background:rgba(16,185,129,.1);color:var(--gn);border:1px solid rgba(16,185,129,.22)}
+.str2{background:rgba(239,68,68,.1);color:var(--rd);border:1px solid rgba(239,68,68,.22)}
+.sdot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.sta .sdot{animation:bl 1.5s infinite}
+
+/* CREDENTIALS */
+.credbox{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:15px;margin-top:12px}
+.ctitle{font-family:var(--fh);font-size:.88rem;font-weight:700;color:var(--gn);margin-bottom:9px}
+.crow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(16,185,129,.1);font-size:.86rem}
+.crow:last-child{border-bottom:none}
+.clabel{color:var(--gl)}
+.cval{font-family:'Courier New',monospace;font-weight:700}
+
+/* MY ORDERS */
+.order-card{background:var(--nv2);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px;margin-bottom:12px;transition:border-color .2s}
+.order-card.active-order{border-color:rgba(16,185,129,.3)}
+.oc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.oc-id{font-family:'Courier New',monospace;font-size:.85rem;color:var(--gm)}
+.oc-tool{font-family:var(--fh);font-size:1.1rem;font-weight:700}
+.oc-meta{font-size:.8rem;color:var(--gl);margin-top:2px}
+.history-list{margin-top:8px}
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.84rem}
+.hist-row:last-child{border-bottom:none}
+.hist-left{display:flex;flex-direction:column;gap:2px}
+.hist-id{font-family:'Courier New',monospace;font-size:.78rem;color:var(--gm)}
+.hist-info{color:var(--gl)}
+.hist-right{text-align:right}
+.hist-price{font-weight:700;color:var(--or)}
+.hist-status{font-size:.72rem;color:var(--gm);margin-top:2px}
+
+/* ACCOUNT */
+.account-section{text-align:center;padding:24px 0}
+.account-avatar{width:72px;height:72px;border-radius:50%;background:rgba(245,166,35,.12);border:2px solid rgba(245,166,35,.25);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px}
+.account-email{font-size:.9rem;color:var(--gl);margin-bottom:20px}
+.account-name{font-family:var(--fh);font-size:1.3rem;font-weight:700;margin-bottom:4px}
+
+/* SPINNER */
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(13,27,42,.3);border-top-color:var(--nv);border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-msg{text-align:center;padding:28px;color:var(--gm);font-size:.88rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo-text">PNG<span>Toolz</span>Rent</div>
+  <div class="nav-right" id="nav-right">
+    <a href="index.html" class="nav-back">← Home</a>
+  </div>
+</nav>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-header">
+      <div class="auth-logo">PNG<span>Toolz</span>Rent</div>
+      <p class="auth-sub">Sign in or create an account to book tools and track your rentals.</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="authTab('login',this)">Sign In</button>
+        <button class="auth-tab" onclick="authTab('signup',this)">Create Account</button>
+      </div>
+
+      <!-- SIGN IN -->
+      <div class="auth-form active" id="af-login">
+        <button class="google-btn" onclick="signInGoogle()">
+          <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+        <div class="divider">or use email</div>
+        <div id="auth-err-login" class="auth-error"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="li-email" type="email" placeholder="you@email.com"/></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="li-pass" type="password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="btn-p" onclick="doLogin()">Sign In →</button>
+      </div>
+
+      <!-- SIGN UP -->
+      <div class="auth-form" id="af-signup">
+        <button class="google-btn" onclick="signInGoogle()">
+          <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+        <div class="divider">or use email</div>
+        <div id="auth-err-signup" class="auth-error"></div>
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="su-name" type="text" placeholder="James Kapi"/></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="su-email" type="email" placeholder="you@email.com"/></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="su-pass" type="password" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')doSignup()"/></div>
+        <button class="btn-p" onclick="doSignup()">Create Account →</button>
+        <p class="auth-note">By creating an account you agree to our terms of service.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN (shown after login) -->
+<div id="app-screen">
+  <div class="page-wrap">
+    <div class="app-tabs">
+      <button class="app-tab active" onclick="appTab('book',this)">🔧 Book</button>
+      <button class="app-tab" onclick="appTab('orders',this)">📋 My Orders</button>
+      <button class="app-tab" onclick="appTab('account',this)">👤 Account</button>
+    </div>
+
+    <!-- BOOK TAB -->
+    <div class="tab-content active" id="tab-book">
+      <div class="ph">
+        <div class="ptag">🔐 Secure Booking</div>
+        <h1 class="ptitle">Rent a <span>Tool</span></h1>
+        <p class="psub">Select your tool, pick your rental period, and pay with BSP or Cellmoni.</p>
+      </div>
+
+      <div class="progress">
+        <div class="ps active" id="ps1"><div class="pd">1</div><div class="plbl">Tool</div></div>
+        <div class="pline" id="pl1"></div>
+        <div class="ps" id="ps2"><div class="pd">2</div><div class="plbl">Rate</div></div>
+        <div class="pline" id="pl2"></div>
+        <div class="ps" id="ps3"><div class="pd">3</div><div class="plbl">Pay</div></div>
+        <div class="pline" id="pl3"></div>
+        <div class="ps" id="ps4"><div class="pd">4</div><div class="plbl">Done</div></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="step-panel active" id="step-1">
+        <div class="card"><div class="ct">Select a Tool</div><div id="tools-list"><div class="loading-msg">Loading tools...</div></div></div>
+        <button class="btn-p" id="btn1" onclick="goStep(2)" disabled>Continue → Choose Rate</button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-panel" id="step-2">
+        <div class="card">
+          <div class="ct">Choose Rental Duration</div>
+          <div class="rate-grid">
+            <div class="rc" onclick="selRate(this,'6h',20,6)"><div class="rdur">6</div><div class="runit">Hours</div><div class="rprice"><span class="rk">K</span>20</div><div class="rper">K3.33/hr</div></div>
+            <div class="rc popular" onclick="selRate(this,'12h',28,12)"><div class="rdur">12</div><div class="runit">Hours</div><div class="rprice"><span class="rk">K</span>28</div><div class="rper">K2.33/hr</div></div>
+            <div class="rc" onclick="selRate(this,'24h',40,24)"><div class="rdur">24</div><div class="runit">Hours</div><div class="rprice"><span class="rk">K</span>40</div><div class="rper">K1.67/hr</div></div>
+          </div>
+        </div>
+        <div class="al ai">ℹ️ Your slot is held for 10 minutes after proceeding to payment.</div>
+        <button class="btn-p" id="btn2" onclick="goStep(3)" disabled>Continue → Payment</button>
+        <button class="btn-s" onclick="goStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-panel" id="step-3">
+        <div class="card">
+          <div class="ct">Select Payment Method</div>
+          <div class="pay-grid">
+            <div class="po" onclick="selPay(this,'BSP')"><div style="font-size:1.7rem">🏦</div><div class="pname">BSP</div><div class="pdet2">Mobile / Internet Banking</div></div>
+            <div class="po" onclick="selPay(this,'Cellmoni')"><div style="font-size:1.7rem">📱</div><div class="pname">Cellmoni</div><div class="pdet2">Digicel Mobile Money</div></div>
+          </div>
+        </div>
+        <div class="card" id="pay-card" style="display:none">
+          <div class="ct">Payment Details</div>
+          <div class="dbox" id="pay-det"></div>
+          <div class="al aw">⚠️ Use your Order ID as the payment reference.</div>
+          <div class="fg" style="margin-top:12px"><label class="fl">Telegram Username or WhatsApp</label><input class="fi" id="icontact" type="text" placeholder="@yourusername or +675 7XXX XXXX"/></div>
+          <div class="fg">
+            <label class="fl">Upload Receipt (photo/screenshot)</label>
+            <div class="uzone" id="uzone">
+              <input type="file" id="rfile" accept="image/*" onchange="onFile(this)"/>
+              <div id="uph"><div style="font-size:2rem;margin-bottom:6px">📎</div><div style="font-size:.86rem;color:var(--gl)">Tap to <strong style="color:var(--or)">upload receipt</strong></div><div style="font-size:.73rem;color:var(--gm);margin-top:4px">JPG or PNG — max 5MB</div></div>
+              <div class="uprev" id="uprev"><img class="pthumb" id="pimg" src="" alt=""/><div><div class="pn2" id="pname2"></div><div class="psz" id="psz"></div></div></div>
+            </div>
+          </div>
+          <div class="fg"><label class="fl">Or paste transaction reference number</label><input class="fi" id="iref" type="text" placeholder="e.g. TXN-20260413001" oninput="chk3()"/></div>
+        </div>
+        <button class="btn-p" id="btn3" onclick="subOrder()" disabled>Submit Order &amp; Receipt</button>
+        <button class="btn-s" onclick="goStep(2)">← Back</button>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-panel" id="step-4">
+        <div class="swrap">
+          <div class="sicon">✅</div>
+          <h2 class="stitle">Order Submitted!</h2>
+          <p class="ssub">Receipt received. We will verify your payment and send login details shortly — usually within a few minutes.</p>
+        </div>
+        <div class="card">
+          <div class="ct">Order Summary</div>
+          <div id="fsummary"></div>
+          <div class="obox"><div><div class="olbl">Order ID</div><div class="oval" id="foid">—</div></div><button class="cbtn" onclick="cpyOid()">Copy</button></div>
+          <div class="tbar"><div class="tlbl">⏱ Slot held for</div><div class="tcnt" id="tcnt">10:00</div></div>
+        </div>
+        <div class="al ai">ℹ️ Check the <strong>My Orders</strong> tab for live status and login details once approved.</div>
+        <a href="https://t.me/Pooooooooong" target="_blank" class="btn-p" style="background:rgba(0,198,212,.1);color:#00C6D4;border:1px solid rgba(0,198,212,.22);text-decoration:none;margin-top:8px">💬 Message Admin on Telegram</a>
+        <button class="btn-s" onclick="resetFlow()">Start New Booking</button>
+      </div>
+    </div><!-- /tab-book -->
+
+    <!-- MY ORDERS TAB -->
+    <div class="tab-content" id="tab-orders">
+      <div class="ph">
+        <div class="ptag">📋 Your Rentals</div>
+        <h1 class="ptitle">My <span>Orders</span></h1>
+        <p class="psub">Live status, time remaining, and login credentials for all your rentals.</p>
+      </div>
+      <div id="orders-content"><div class="loading-msg">Loading your orders...</div></div>
+    </div>
+
+    <!-- ACCOUNT TAB -->
+    <div class="tab-content" id="tab-account">
+      <div class="ph">
+        <div class="ptag">👤 Account</div>
+        <h1 class="ptitle">Your <span>Account</span></h1>
+      </div>
+      <div class="card">
+        <div class="account-section">
+          <div class="account-avatar">👤</div>
+          <div class="account-name" id="acc-name">—</div>
+          <div class="account-email" id="acc-email">—</div>
+          <button class="btn-p" style="max-width:240px;margin:0 auto" onclick="doSignOut()">Sign Out</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">About This Account</div>
+        <div class="sr"><span class="sl">Platform</span><span class="sv">PNGToolzRent Website</span></div>
+        <div class="sr"><span class="sl">Telegram Bot</span><span class="sv" style="color:var(--gm)">Separate system</span></div>
+        <div class="sr"><span class="sl">Support</span><span class="sv"><a href="https://t.me/Pooooooooong" target="_blank" style="color:var(--or);text-decoration:none">@Pooooooooong</a></span></div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /app-screen -->
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getFirestore,doc,setDoc,getDoc,collection,query,where,getDocs,onSnapshot,orderBy}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import{getStorage,ref,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,updateProfile,sendEmailVerification}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+const cfg={apiKey:"AIzaSyBhAkMWteo0D2Z-4kXS63T-obm62h50XWU",authDomain:"ptr-robot.firebaseapp.com",projectId:"ptr-robot",storageBucket:"ptr-robot.firebasestorage.app",messagingSenderId:"193659658440",appId:"1:193659658440:web:47fb0e34e53bec2b8e85fd"};
+const app=initializeApp(cfg);
+const db=getFirestore(app);
+const st=getStorage(app);
+const auth=getAuth(app);
+const gp=new GoogleAuthProvider();
+
+window._db=db;window._st=st;window._auth=auth;
+window._doc=doc;window._set=setDoc;window._get=getDoc;
+window._col=collection;window._q=query;window._wh=where;window._gd=getDocs;
+window._os=onSnapshot;window._ob=orderBy;
+window._ref=ref;window._up=uploadBytes;window._dl=getDownloadURL;
+window._signIn=(e,p)=>signInWithEmailAndPassword(auth,e,p);
+window._signUp=(e,p)=>createUserWithEmailAndPassword(auth,e,p);
+window._sendVerification=(u)=>sendEmailVerification(u);
+window._signOut=()=>signOut(auth);
+window._updateProfile=(u,d)=>updateProfile(u,d);
+window._googleSignIn=()=>signInWithPopup(auth,gp);
+window._rdy=true;
+
+onAuthStateChanged(auth,user=>{
+  if(user){
+    // Block unverified email/password accounts
+    // Google accounts are always verified (providerData[0].providerId === 'google.com')
+    const isGoogle=user.providerData&&user.providerData[0]&&user.providerData[0].providerId==='google.com';
+    if(!isGoogle&&!user.emailVerified){
+      // Show verification pending screen instead of app
+      document.getElementById('auth-screen').style.display='block';
+      document.getElementById('app-screen').style.display='none';
+      const er=document.getElementById('auth-err-login');
+      er.style.display='block';
+      er.style.background='rgba(0,198,212,.08)';
+      er.style.borderColor='rgba(0,198,212,.25)';
+      er.style.color='#7EE8EF';
+      er.textContent='📧 Check your email and click the verification link, then refresh this page to sign in.';
+      return;
+    }
+    window._user=user;
+    document.getElementById('auth-screen').style.display='none';
+    document.getElementById('app-screen').style.display='block';
+    const nr=document.getElementById('nav-right');
+    nr.innerHTML=`<span class="nav-user">${user.displayName||user.email}</span><button class="nav-signout" onclick="doSignOut()">Sign Out</button>`;
+    document.getElementById('acc-name').textContent=user.displayName||'—';
+    document.getElementById('acc-email').textContent=user.email;
+    loadOrders(user.uid);
+    if(!window._toolsLoaded)loadTools();
+  }else{
+    window._user=null;
+    document.getElementById('auth-screen').style.display='block';
+    document.getElementById('app-screen').style.display='none';
+    const nr=document.getElementById('nav-right');
+    nr.innerHTML='<a href="index.html" class="nav-back">← Home</a>';
+  }
+});
+
+window.loadOrders=async function(uid){
+  const el=document.getElementById('orders-content');
+  try{
+    const snap=await window._gd(window._q(window._col(db,'orders'),window._wh('web_uid','==',uid)));
+    if(snap.empty){el.innerHTML='<div class="al ai" style="margin-top:8px">ℹ️ No orders yet. Head to the Book tab to rent your first tool!</div>';return;}
+    const orders=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+      const ta=a.created_at?.toDate?a.created_at.toDate():new Date(a.created_at||0);
+      const tb=b.created_at?.toDate?b.created_at.toDate():new Date(b.created_at||0);
+      return tb-ta;
+    });
+    renderOrders(orders,el);
+  }catch(e){console.error(e);el.innerHTML='<div class="al ae">❌ Failed to load orders. Refresh and try again.</div>';}
+};
+
+function renderOrders(orders,el){
+  const fmt=ts=>{if(!ts)return'—';const d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleString('en-AU',{timeZone:'Pacific/Port_Moresby',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});};
+  const timeLeft=ts=>{if(!ts)return'';const d=ts.toDate?ts.toDate():new Date(ts),diff=d-Date.now();if(diff<=0)return'Expired';const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);return h>0?h+'h '+m+'m left':m+'m left';};
+
+  const active=orders.filter(o=>o.status==='active');
+  const history=orders.filter(o=>o.status!=='active');
+  let html='';
+
+  if(active.length){
+    html+='<div class="ct" style="margin-bottom:14px">🟢 Active Rental</div>';
+    active.forEach(o=>{
+      const tl=timeLeft(o.expires_at);
+      html+=`<div class="order-card active-order">
+        <div class="oc-header">
+          <div><div class="oc-tool">${o.tool_name}</div><div class="oc-meta">${o.rate} — K${o.price} · ${o.payment_method}</div></div>
+          <div class="sbadge sta"><span class="sdot"></span>Active</div>
+        </div>
+        <div class="sr"><span class="sl">Order ID</span><span class="sv" style="font-family:monospace">${o.order_id}</span></div>
+        <div class="sr"><span class="sl">Started</span><span class="sv">${fmt(o.approved_at)}</span></div>
+        <div class="sr"><span class="sl">Expires</span><span class="sv svg">${fmt(o.expires_at)}</span></div>
+        <div class="sr"><span class="sl">Time Left</span><span class="sv svg">${tl}</span></div>
+        ${o.login_username?`<div class="credbox"><div class="ctitle">🔐 Login Details</div><div class="crow"><span class="clabel">Username</span><span class="cval">${o.login_username}</span></div><div class="crow"><span class="clabel">Password</span><span class="cval">${o.login_password}</span></div></div>`:'<div class="al aw" style="margin-top:10px">⏳ Login details will appear here once verified.</div>'}
+      </div>`;
+    });
+  }
+
+  if(history.length){
+    html+='<div class="ct" style="margin:18px 0 12px">📂 Order History</div>';
+    html+='<div class="card"><div class="history-list">';
+    history.forEach(o=>{
+      const stMap={pending_payment:{l:'Pending',c:'color:var(--or)'},completed:{l:'Completed',c:'color:var(--gn)'},rejected:{l:'Rejected',c:'color:var(--rd)'},expired:{l:'Expired',c:'color:var(--gm)'}};
+      const st2=stMap[o.status]||{l:o.status,c:''};
+      html+=`<div class="hist-row">
+        <div class="hist-left"><div class="hist-id">${o.order_id}</div><div class="hist-info">${o.tool_name} · ${o.rate} · ${fmt(o.created_at)}</div></div>
+        <div class="hist-right"><div class="hist-price">K${o.price}</div><div class="hist-status" style="${st2.c}">${st2.l}</div></div>
+      </div>`;
+    });
+    html+='</div></div>';
+  }
+
+  if(!active.length&&!history.length){html='<div class="al ai">ℹ️ No orders yet.</div>';}
+  el.innerHTML=html;
+}
+window.loadOrders=window.loadOrders;
+</script>
+
+<script>
+const S={toolId:null,toolName:null,rateId:null,price:null,hours:null,pay:null,oid:null,ti:null};
+function gid(i){return document.getElementById(i)}
+function genOid(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let id='ORD-';for(let i=0;i<6;i++)id+=c[Math.floor(Math.random()*c.length)];return id;}
+
+/* AUTH */
+function authTab(t,b){
+  document.querySelectorAll('.auth-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');gid('af-'+t).classList.add('active');
+}
+
+async function doLogin(){
+  const e=gid('li-email').value.trim(),p=gid('li-pass').value,er=gid('auth-err-login');
+  er.style.display='none';
+  if(!e||!p){er.textContent='Please enter email and password.';er.style.display='block';return;}
+  try{await window._signIn(e,p);}
+  catch(err){er.textContent=friendlyAuthError(err.code);er.style.display='block';}
+}
+
+async function doSignup(){
+  const n=gid('su-name').value.trim(),e=gid('su-email').value.trim(),p=gid('su-pass').value,er=gid('auth-err-signup');
+  er.style.display='none';
+  if(!n||!e||!p){er.textContent='Please fill in all fields.';er.style.display='block';return;}
+  if(p.length<6){er.textContent='Password must be at least 6 characters.';er.style.display='block';return;}
+  try{
+    const cred=await window._signUp(e,p);
+    await window._updateProfile(cred.user,{displayName:n});
+    await window._sendVerification(cred.user);
+    // Sign out immediately — user must verify email before accessing app
+    await window._signOut();
+    // Show confirmation message in the signup form
+    const card=gid('af-signup');
+    card.innerHTML=`
+      <div style="text-align:center;padding:16px 0">
+        <div style="font-size:2.8rem;margin-bottom:14px">📧</div>
+        <div style="font-family:var(--fh);font-size:1.3rem;font-weight:800;margin-bottom:8px">Check Your Email</div>
+        <p style="font-size:.88rem;color:var(--gl);line-height:1.7;margin-bottom:18px">
+          We sent a verification link to <strong style="color:var(--or)">${e}</strong>.<br>
+          Click the link in that email, then come back and sign in.
+        </p>
+        <button class="btn-s" style="max-width:220px;margin:0 auto" onclick="authTab('login',document.querySelectorAll('.auth-tab')[0])">Go to Sign In →</button>
+      </div>`;
+  }catch(err){er.textContent=friendlyAuthError(err.code);er.style.display='block';}
+}
+
+async function signInGoogle(){
+  try{await window._googleSignIn();}
+  catch(err){
+    const er=gid('auth-err-login')||gid('auth-err-signup');
+    if(er){er.textContent=friendlyAuthError(err.code);er.style.display='block';}
+  }
+}
+
+async function doSignOut(){await window._signOut();}
+
+function friendlyAuthError(code){
+  const m={'auth/user-not-found':'No account found with that email.','auth/wrong-password':'Incorrect password.','auth/invalid-email':'Invalid email address.','auth/email-already-in-use':'An account with that email already exists.','auth/weak-password':'Password must be at least 6 characters.','auth/too-many-requests':'Too many attempts. Try again later.','auth/popup-closed-by-user':'Sign-in cancelled.','auth/popup-blocked':'Popup blocked. Please allow popups and try again.'};
+  return m[code]||'Something went wrong. Please try again.';
+}
+
+/* APP TABS */
+function appTab(t,b){
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.app-tab').forEach(x=>x.classList.remove('active'));
+  gid('tab-'+t).classList.add('active');b.classList.add('active');
+  if(t==='orders'&&window._user)window.loadOrders(window._user.uid);
+}
+
+/* TOOLS */
+async function loadTools(){
+  const list=gid('tools-list');
+  if(!window._rdy){setTimeout(loadTools,300);return;}
+  window._toolsLoaded=true;
+  try{
+    const snap=await window._gd(window._q(window._col(window._db,'tools'),window._wh('active','==',true)));
+    if(snap.empty){list.innerHTML='<div class="al aw">⚠️ No tools available right now.</div>';return;}
+    list.innerHTML='';
+    for(const d of snap.docs){
+      const tool={id:d.id,...d.data()};
+      const asnap=await window._gd(window._q(window._col(window._db,'orders'),window._wh('tool_id','==',tool.id),window._wh('status','==','active')));
+      const used=asnap.size,max=tool.max_slots||3,avail=max-used,full=avail<=0;
+      const div=document.createElement('div');
+      div.className='tool-option'+(full?' disabled':'');
+      div.onclick=full?null:()=>selTool(div,tool.id,tool.name);
+      div.innerHTML=`<div class="ticon">🔓</div><div class="tinfo"><div class="tname">${tool.name}</div><div class="tdesc">${full?'All slots occupied':avail+' of '+max+' slots available'}</div></div><span class="pill ${full?'pr':'pg'}">${full?'Full':'Available'}</span><div class="tchk"></div>`;
+      list.appendChild(div);
+    }
+    [{name:'TSM Tool',desc:'Coming soon'},{name:'Android Multi Tool',desc:'Coming soon'}].forEach(t=>{
+      const div=document.createElement('div');div.className='tool-option disabled';
+      div.innerHTML=`<div class="ticon">🛠️</div><div class="tinfo"><div class="tname">${t.name}</div><div class="tdesc">${t.desc}</div></div><span class="pill pm">Soon</span><div class="tchk"></div>`;
+      list.appendChild(div);
+    });
+  }catch(e){console.error(e);list.innerHTML='<div class="al ae">❌ Failed to load tools. Refresh and try again.</div>';}
+}
+
+function selTool(el,id,name){
+  document.querySelectorAll('.tool-option').forEach(o=>{o.classList.remove('selected');o.querySelector('.tchk').textContent='';});
+  el.classList.add('selected');el.querySelector('.tchk').textContent='✓';
+  S.toolId=id;S.toolName=name;gid('btn1').disabled=false;
+}
+
+function selRate(el,id,price,hours){
+  document.querySelectorAll('.rc').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');S.rateId=id;S.price=price;S.hours=hours;gid('btn2').disabled=false;
+}
+
+function selPay(el,m){
+  document.querySelectorAll('.po').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');S.pay=m;if(!S.oid)S.oid=genOid();
+  const box=gid('pay-det');
+  if(m==='BSP'){box.innerHTML=`<div class="dr"><span class="dl">Account Name</span><span class="dv">Anthony Kuiau</span></div><div class="dr"><span class="dl">Account Number</span><span class="dv">0001196222</span></div><div class="dr"><span class="dl">Branch</span><span class="dv">Boroko Banking Centre 943</span></div><div class="dr"><span class="dl">Amount</span><span class="dv dvo">K${S.price}.00</span></div><div class="dr"><span class="dl">Reference</span><span class="dv dvo">${S.oid}</span></div>`;}
+  else{box.innerHTML=`<div class="dr"><span class="dl">Phone Number</span><span class="dv">+67574703925</span></div><div class="dr"><span class="dl">Amount</span><span class="dv dvo">K${S.price}.00</span></div><div class="dr"><span class="dl">Reference</span><span class="dv dvo">${S.oid}</span></div>`;}
+  gid('pay-card').style.display='block';chk3();
+}
+
+function onFile(inp){
+  const f=inp.files[0];if(!f)return;
+  gid('uzone').classList.add('hf');gid('uph').style.display='none';
+  const p=gid('uprev');p.classList.add('show');
+  gid('pname2').textContent=f.name;gid('psz').textContent=(f.size/1024).toFixed(0)+' KB';
+  const r=new FileReader();r.onload=e=>gid('pimg').src=e.target.result;r.readAsDataURL(f);
+  chk3();
+}
+
+function chk3(){
+  const ok=!!S.pay&&(gid('rfile').files.length>0||gid('iref').value.trim().length>0);
+  gid('btn3').disabled=!ok;
+}
+
+function goStep(n){
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  gid('step-'+n).classList.add('active');updProg(n);window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updProg(c){
+  for(let i=1;i<=4;i++){
+    const s=gid('ps'+i);s.classList.remove('active','done');
+    if(i<c)s.classList.add('done');if(i===c)s.classList.add('active');
+    const l=gid('pl'+i);if(l)l.classList.toggle('done',i<c);
+  }
+}
+
+async function subOrder(){
+  const btn=gid('btn3');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Submitting...';
+  const user=window._user;
+  const contact=gid('icontact').value.trim(),ref2=gid('iref').value.trim(),fi=gid('rfile');
+  const now=new Date(),lock=new Date(now.getTime()+600000);
+  let rtype=null,rdata=null;
+  try{
+    if(fi.files.length>0&&window._rdy){
+      const f=fi.files[0],ext=f.name.split('.').pop();
+      const sr=window._ref(window._st,'receipts/'+S.oid+'/receipt.'+ext);
+      const sn=await window._up(sr,f);rdata=await window._dl(sn.ref);rtype='image';
+    }else if(ref2){rtype='text';rdata=ref2;}
+    if(window._rdy){
+      await window._set(window._doc(window._db,'orders',S.oid),{
+        order_id:S.oid,
+        web_uid:user.uid,
+        user_id:user.uid,
+        username:user.displayName||user.email,
+        contact:contact||user.email,
+        tool_id:S.toolId,tool_name:S.toolName,
+        rate:S.rateId,price:S.price,duration_hours:S.hours,
+        payment_method:S.pay,status:'pending_payment',
+        receipt_type:rtype,receipt_data:rdata,
+        source:'web',created_at:now,slot_locked_until:lock,
+        approved_at:null,expires_at:null,login_username:null,login_password:null
+      });
+    }
+    showConf();
+  }catch(e){
+    console.error(e);btn.disabled=false;btn.textContent='Submit Order & Receipt';
+    const a=document.createElement('div');a.className='al ae';a.textContent='❌ Something went wrong. Try again.';btn.before(a);setTimeout(()=>a.remove(),5000);
+  }
+}
+
+function showConf(){
+  const user=window._user;
+  goStep(4);gid('foid').textContent=S.oid;
+  gid('fsummary').innerHTML=`<div class="sr"><span class="sl">Tool</span><span class="sv">${S.toolName}</span></div><div class="sr"><span class="sl">Duration</span><span class="sv">${S.rateId}</span></div><div class="sr"><span class="sl">Amount</span><span class="sv svo">K${S.price}.00</span></div><div class="sr"><span class="sl">Payment</span><span class="sv">${S.pay}</span></div><div class="sr"><span class="sl">Account</span><span class="sv">${user.displayName||user.email}</span></div><div class="sr"><span class="sl">Status</span><span class="sv svo">⏳ Awaiting Verification</span></div>`;
+  let secs=600;const el=gid('tcnt');
+  S.ti=setInterval(()=>{secs--;if(secs<=0){clearInterval(S.ti);el.textContent='Released';return;}const m=Math.floor(secs/60),s=secs%60;el.textContent=m+':'+(s<10?'0':'')+s;if(secs<=120)el.classList.add('urgent');},1000);
+}
+
+function cpyOid(){navigator.clipboard.writeText(S.oid).then(()=>{const b=event.target;b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',2000);});}
+
+function resetFlow(){
+  clearInterval(S.ti);Object.assign(S,{toolId:null,toolName:null,rateId:null,price:null,hours:null,pay:null,oid:null,ti:null});
+  document.querySelectorAll('.rc,.po').forEach(e=>e.classList.remove('selected'));
+  gid('pay-card').style.display='none';gid('uzone').classList.remove('hf');gid('uph').style.display='';
+  gid('uprev').classList.remove('show');gid('rfile').value='';gid('icontact').value='';gid('iref').value='';
+  gid('btn1').disabled=true;gid('btn2').disabled=true;gid('btn3').disabled=true;
+  window._toolsLoaded=false;loadTools();goStep(1);
+}
+
+window.authTab=authTab;window.doLogin=doLogin;window.doSignup=doSignup;window.signInGoogle=signInGoogle;window.doSignOut=doSignOut;window.appTab=appTab;window.goStep=goStep;window.selTool=selTool;window.selRate=selRate;window.selPay=selPay;window.onFile=onFile;window.chk3=chk3;window.subOrder=subOrder;window.cpyOid=cpyOid;window.resetFlow=resetFlow;
+</script>
+</body>
+</html>
